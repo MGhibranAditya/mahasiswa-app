@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${formTitle}">Form Mahasiswa</title>
+</head>
+<body>
+<h1 th:text="${formTitle}">Form Mahasiswa</h1>
+
+<form th:action="${editMode} ? @{/mahasiswa/{nim}/update(nim=${mahasiswa.nim})} : @{/mahasiswa}"
+      th:object="${mahasiswa}" method="post">
+
+    <label>NIM</label>
+    <input type="text" th:field="*{nim}" th:readonly="${editMode}">
+    <small th:if="${#fields.hasErrors('nim')}" th:errors="*{nim}"></small>
+    <br>
+
+    <label>Nama</label>
+    <input type="text" th:field="*{nama}">
+    <small th:if="${#fields.hasErrors('nama')}" th:errors="*{nama}"></small>
+    <br>
+
+    <label>Jurusan</label>
+    <input type="text" th:field="*{jurusan}">
+    <small th:if="${#fields.hasErrors('jurusan')}" th:errors="*{jurusan}"></small>
+    <br>
+
+    <label>Tanggal Lahir</label>
+    <input type="date" th:field="*{tanggalLahir}">
+    <small th:if="${#fields.hasErrors('tanggalLahir')}" th:errors="*{tanggalLahir}"></small>
+    <br><br>
+
+    <button type="submit">Simpan</button>
+    <a th:href="@{/mahasiswa}">Batal</a>
+</form>
+</body>
+</html>

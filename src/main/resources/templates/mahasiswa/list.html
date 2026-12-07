@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Data Mahasiswa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Data Mahasiswa</h1>
+        <div>
+            <a class="btn btn-outline-secondary btn-sm" th:href="@{/}">Beranda</a>
+            <a class="btn btn-outline-primary btn-sm" th:href="@{/dashboard}">Dashboard</a>
+            <a class="btn btn-primary btn-sm" th:href="@{/mahasiswa/baru}">+ Tambah</a>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+
+    <form class="row g-2 mb-3" th:action="@{/mahasiswa}" method="get">
+        <div class="col-sm-6 col-md-4">
+            <input type="text" class="form-control" name="keyword" th:value="${keyword}"
+                   placeholder="Cari NIM atau nama">
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary" type="submit">Cari</button>
+            <a class="btn btn-outline-secondary" th:href="@{/mahasiswa}">Reset</a>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-primary">
+            <tr>
+                <th><a class="text-decoration-none"
+                       th:href="@{/mahasiswa(keyword=${keyword}, size=${page.size}, sort='nim', dir=${sortBy == 'nim' and dir == 'asc' ? 'desc' : 'asc'})}">NIM
+                    <span th:if="${sortBy == 'nim'}" th:text="${dir == 'asc' ? '▲' : '▼'}"></span></a></th>
+                <th><a class="text-decoration-none"
+                       th:href="@{/mahasiswa(keyword=${keyword}, size=${page.size}, sort='nama', dir=${sortBy == 'nama' and dir == 'asc' ? 'desc' : 'asc'})}">Nama
+                    <span th:if="${sortBy == 'nama'}" th:text="${dir == 'asc' ? '▲' : '▼'}"></span></a></th>
+                <th><a class="text-decoration-none"
+                       th:href="@{/mahasiswa(keyword=${keyword}, size=${page.size}, sort='jurusan', dir=${sortBy == 'jurusan' and dir == 'asc' ? 'desc' : 'asc'})}">Jurusan
+                    <span th:if="${sortBy == 'jurusan'}" th:text="${dir == 'asc' ? '▲' : '▼'}"></span></a></th>
+                <th><a class="text-decoration-none"
+                       th:href="@{/mahasiswa(keyword=${keyword}, size=${page.size}, sort='tanggalLahir', dir=${sortBy == 'tanggalLahir' and dir == 'asc' ? 'desc' : 'asc'})}">Tanggal Lahir
+                    <span th:if="${sortBy == 'tanggalLahir'}" th:text="${dir == 'asc' ? '▲' : '▼'}"></span></a></th>
+                <th>Aksi</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="m : ${mahasiswaList}">
+                <td th:text="${m.nim}"></td>
+                <td th:text="${m.nama}"></td>
+                <td th:text="${m.jurusan}"></td>
+                <td th:text="${m.tanggalLahir}"></td>
+                <td class="text-nowrap">
+                    <a class="btn btn-sm btn-outline-info" th:href="@{/mahasiswa/{nim}(nim=${m.nim})}">Detail</a>
+                    <a class="btn btn-sm btn-outline-warning" th:href="@{/mahasiswa/{nim}/edit(nim=${m.nim})}">Edit</a>
+                    <button type="button" class="btn btn-sm btn-outline-danger"
+                            data-bs-toggle="modal" data-bs-target="#hapusModal"
+                            th:data-nama="${m.nama}"
+                            th:data-action="@{/mahasiswa/{nim}/hapus(nim=${m.nim})}">Hapus</button>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(mahasiswaList)}">
+                <td colspan="5" class="text-center text-muted">Belum ada data mahasiswa.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="d-flex justify-content-between align-items-center" th:if="${page.totalPages > 0}">
+        <small class="text-muted">
+            Halaman <span th:text="${page.number + 1}"></span> dari <span th:text="${page.totalPages}"></span>
+            (<span th:text="${page.totalElements}"></span> data)
+        </small>
+        <nav>
+            <ul class="pagination mb-0">
+                <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+                    <a class="page-link"
+                       th:href="@{/mahasiswa(keyword=${keyword}, page=${page.number - 1}, size=${page.size}, sort=${sortBy}, dir=${dir})}">&laquo;</a>
+                </li>
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+                    th:classappend="${i == page.number} ? 'active'">
+                    <a class="page-link" th:text="${i + 1}"
+                       th:href="@{/mahasiswa(keyword=${keyword}, page=${i}, size=${page.size}, sort=${sortBy}, dir=${dir})}"></a>
+                </li>
+                <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+                    <a class="page-link"
+                       th:href="@{/mahasiswa(keyword=${keyword}, page=${page.number + 1}, size=${page.size}, sort=${sortBy}, dir=${dir})}">&raquo;</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>
+
+<!-- Modal konfirmasi hapus (satu modal dipakai semua baris) -->
+<div class="modal fade" id="hapusModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Konfirmasi Hapus</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                Hapus data mahasiswa <strong id="hapusNama"></strong>? Tindakan ini tidak dapat dibatalkan.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <form id="hapusForm" method="post">
+                    <button type="submit" class="btn btn-danger">Ya, Hapus</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.getElementById('hapusModal').addEventListener('show.bs.modal', function (e) {
+        var tombol = e.relatedTarget;
+        document.getElementById('hapusNama').textContent = tombol.getAttribute('data-nama');
+        document.getElementById('hapusForm').setAttribute('action', tombol.getAttribute('data-action'));
+    });
+</script>
+</body>
+</html>

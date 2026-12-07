@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Detail Mahasiswa</title></head>
+<body>
+<h1>Detail Mahasiswa</h1>
+<dl>
+    <dt>NIM</dt><dd th:text="${mahasiswa.nim}"></dd>
+    <dt>Nama</dt><dd th:text="${mahasiswa.nama}"></dd>
+    <dt>Jurusan</dt><dd th:text="${mahasiswa.jurusan}"></dd>
+    <dt>Tanggal Lahir</dt><dd th:text="${mahasiswa.tanggalLahir}"></dd>
+</dl>
+<a th:href="@{/mahasiswa}">Kembali</a>
+<a th:href="@{/mahasiswa/{nim}/edit(nim=${mahasiswa.nim})}">Edit</a>
+</body>
+</html>
